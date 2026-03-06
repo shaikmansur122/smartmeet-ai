@@ -14,7 +14,7 @@ const run = async () => {
   const user = await User.create({
     name: 'Demo User',
     email: 'demo@example.com',
-    password: '$2a$10$KIX/8VhWsP5uO3ffdHTh7.0Gz9Ktiq8zUfGe6iM3ASV1xhcWdq8wS', // 'Password123'
+    password: '$2a$10$.RaDdb/wDsD0n5xtG2jb8OhrwGKaWO/fUqkUqsDvD1y9RI5VjPt4e', // 'Password123'
     role: 'user',
   });
 

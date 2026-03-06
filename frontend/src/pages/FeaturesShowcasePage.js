@@ -40,6 +40,18 @@ const FeaturesShowcasePage = () => {
     },
     {
       id: 4,
+      title: 'AI Time Slot Suggestions',
+      description: 'Smart time recommendations based on room availability and booking patterns.',
+      link: '/time-suggest',
+      icon: '🕐',
+      details: [
+        'Analyzes current bookings for optimal timing',
+        'Suggests least congested time slots',
+        'Considers meeting duration and room availability',
+      ],
+    },
+    {
+      id: 5,
       title: 'Auto Room Release',
       description: 'Automatically release meeting rooms after end time.',
       link: '/auto-release',
@@ -50,7 +62,7 @@ const FeaturesShowcasePage = () => {
       ],
     },
     {
-      id: 5,
+      id: 6,
       title: 'Analytics Dashboard',
       description: 'Visual insights into room utilization, peak hours, and no-show rates.',
       link: '/analytics',

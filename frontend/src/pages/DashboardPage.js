@@ -4,9 +4,11 @@ import api from '../services/api';
 const DashboardPage = () => {
   const [bookings, setBookings] = useState([]);
   const [rooms, setRooms] = useState([]);
+  // default to today at 09:00 so AI recommendations load immediately
+  const todayStr = new Date().toISOString().slice(0, 10);
   const [form, setForm] = useState({
-    date: '',
-    time: '',
+    date: todayStr,
+    time: '09:00',
     participants: 4,
     equipment: '',
   });
@@ -53,6 +55,13 @@ const DashboardPage = () => {
     }
   };
 
+  // auto-fetch once when page loads to demonstrate AI feature
+  useEffect(() => {
+    if (!recommendations.length && form.date && form.time) {
+      handleRecommend();
+    }
+  }, [form.date, form.time]);
+
   const handleQuickBook = async (roomName) => {
     const room = rooms.find((r) => r.roomName === roomName);
     if (!room) return;
@@ -67,11 +76,34 @@ const DashboardPage = () => {
           ? form.equipment.split(',').map((e) => e.trim()).filter(Boolean)
           : [],
       });
-      setMessage('Meeting booked successfully.');
+      setMessage('Meeting booked successfully. You have 10 minutes to check-in!');
+      // Refresh bookings
+      const bookingsRes = await api.get('/bookings');
+      setBookings(bookingsRes.data);
     } catch (err) {
       console.error(err);
       setMessage('Failed to book meeting');
     }
+  };
+
+  const handleCheckIn = async (bookingId) => {
+    try {
+      await api.post(`/checkin/${bookingId}`);
+      setMessage('✅ Checked in successfully! Room is reserved for you.');
+      // Refresh bookings
+      const bookingsRes = await api.get('/bookings');
+      setBookings(bookingsRes.data);
+    } catch (err) {
+      console.error(err);
+      setMessage('Failed to check in');
+    }
+  };
+
+  const getCheckInStatus = (booking) => {
+    if (booking.checkInStatus === 'checked_in') return '✅ Checked In';
+    if (booking.checkInStatus === 'no_show') return '❌ No Show';
+    if (booking.status === 'released') return '🔄 Released';
+    return '⏰ Pending (Check-in required)';
   };
 
   const upcoming = bookings.slice(0, 5);
@@ -86,8 +118,20 @@ const DashboardPage = () => {
           <ul className="list">
             {upcoming.map((b) => (
               <li key={b._id}>
-                <strong>{b.roomId?.roomName}</strong> on {b.date} from {b.startTime} to{' '}
-                {b.endTime} ({b.participants} participants) – {b.status}
+                <div>
+                  <strong>{b.roomId?.roomName}</strong> on {b.date} from {b.startTime} to{' '}
+                  {b.endTime} ({b.participants} participants)
+                </div>
+                <div className="muted">{getCheckInStatus(b)}</div>
+                {b.checkInStatus === 'pending' && b.status === 'booked' && (
+                  <button
+                    className="secondary-btn"
+                    onClick={() => handleCheckIn(b._id)}
+                    style={{ marginTop: '8px' }}
+                  >
+                    ✅ Check In
+                  </button>
+                )}
               </li>
             ))}
           </ul>

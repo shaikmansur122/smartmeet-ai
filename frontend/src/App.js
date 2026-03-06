@@ -3,8 +3,12 @@ import { Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import BookMeetingPage from './pages/BookMeetingPage';
-import RoomSchedulePage from './pages/RoomSchedulePage';
 import AnalyticsPage from './pages/AnalyticsPage';
+import NoShowPredictionPage from './pages/NoShowPredictionPage';
+import AutoRoomReleasePage from './pages/AutoRoomReleasePage';
+import ManagerPage from './pages/ManagerPage';
+import TimeSlotSuggestionPage from './pages/TimeSlotSuggestionPage';
+import FeaturesShowcasePage from './pages/FeaturesShowcasePage';
 import { getToken, clearToken } from './services/auth';
 
 const Layout = ({ children }) => {
@@ -16,20 +20,32 @@ const Layout = ({ children }) => {
     window.location.href = '/login';
   };
 
+  // Don't show nav on features showcase page
+  const hideNav = location.pathname === '/' || location.pathname === '/features';
+
   return (
     <div className="app-container">
-      {isLoggedIn && (
+      {isLoggedIn && !hideNav && (
         <nav className="top-nav">
           <div className="logo">SmartMeet AI</div>
           <div className="nav-links">
+            <Link className={location.pathname === '/features' ? 'active' : ''} to="/features">
+              Features
+            </Link>
             <Link className={location.pathname === '/dashboard' ? 'active' : ''} to="/dashboard">
               Dashboard
             </Link>
             <Link className={location.pathname === '/book' ? 'active' : ''} to="/book">
               Book Meeting
             </Link>
-            <Link className={location.pathname === '/schedule' ? 'active' : ''} to="/schedule">
-              Room Schedule
+            <Link className={location.pathname === '/no-show-predict' ? 'active' : ''} to="/no-show-predict">
+              No-Show Predict
+            </Link>
+            <Link className={location.pathname === '/time-suggest' ? 'active' : ''} to="/time-suggest">
+              Time Suggest
+            </Link>
+            <Link className={location.pathname === '/auto-release' ? 'active' : ''} to="/auto-release">
+              Auto Release
             </Link>
             <Link className={location.pathname === '/analytics' ? 'active' : ''} to="/analytics">
               Analytics
@@ -57,6 +73,8 @@ const App = () => {
   return (
     <Layout>
       <Routes>
+        <Route path="/" element={<FeaturesShowcasePage />} />
+        <Route path="/features" element={<FeaturesShowcasePage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route
           path="/dashboard"
@@ -75,10 +93,26 @@ const App = () => {
           }
         />
         <Route
-          path="/schedule"
+          path="/no-show-predict"
           element={
             <PrivateRoute>
-              <RoomSchedulePage />
+              <NoShowPredictionPage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/time-suggest"
+          element={
+            <PrivateRoute>
+              <TimeSlotSuggestionPage />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/auto-release"
+          element={
+            <PrivateRoute>
+              <AutoRoomReleasePage />
             </PrivateRoute>
           }
         />
@@ -90,7 +124,15 @@ const App = () => {
             </PrivateRoute>
           }
         />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route
+          path="/manager"
+          element={
+            <PrivateRoute>
+              <ManagerPage />
+            </PrivateRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
   );
